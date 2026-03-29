@@ -1,12 +1,12 @@
 # Node modules
 node_modules/
 
-# Environment variables
-.env
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
+# Environment variables (intentionally included for deployment)
+# .env
+# .env.local
+# .env.development.local
+# .env.test.local
+# .env.production.local
 
 # Build output
 frontend/build/
