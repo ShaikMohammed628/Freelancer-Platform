@@ -10,6 +10,7 @@ function Dashboard() {
   const [loading, setLoading] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const dropdownRef = useRef(null);
+  const [showLogoutModal, setShowLogoutModal] = useState(false);
 
   // Close dropdown on outside click
   useEffect(() => {
@@ -117,8 +118,9 @@ function Dashboard() {
                 className="avatar-circle"
                 onClick={() => setDropdownOpen(!dropdownOpen)}
                 title={user.name}
+                style={user.profileImage ? { backgroundImage: `url(${user.profileImage})`, backgroundSize: 'cover', backgroundPosition: 'center', color: 'transparent' } : {}}
               >
-                {getInitial()}
+                {!user.profileImage && getInitial()}
               </div>
               <div className={`avatar-dropdown ${dropdownOpen ? "open" : ""}`}>
                 <div className="avatar-dropdown-header">
@@ -129,7 +131,7 @@ function Dashboard() {
                   👤 My Profile
                 </Link>
                 <div className="avatar-dropdown-divider" />
-                <button className="avatar-dropdown-item danger" onClick={handleLogout}>
+                <button className="avatar-dropdown-item danger" onClick={() => { setShowLogoutModal(true); setDropdownOpen(false); }}>
                   🚪 Logout
                 </button>
               </div>
@@ -225,6 +227,24 @@ function Dashboard() {
           )}
         </section>
       </main>
+
+      {/* Logout Confirmation Modal */}
+      {showLogoutModal && (
+        <div className="modal-backdrop">
+          <div className="modal-content" style={{ maxWidth: '400px', textAlign: 'center' }}>
+            <div className="modal-header" style={{ justifyContent: 'center' }}>
+              <h3 style={{ margin: 0 }}>Exit Confirmation</h3>
+            </div>
+            <div style={{ padding: '1rem 0 2rem' }}>
+              <p className="text-muted" style={{ fontSize: '1.1rem' }}>Are you sure you want to log out of the platform?</p>
+            </div>
+            <div style={{ display: 'flex', gap: '1rem' }}>
+              <button className="btn btn-primary btn-block" onClick={handleLogout}>Yes, Log Out</button>
+              <button className="btn btn-outline btn-block" onClick={() => setShowLogoutModal(false)}>Cancel</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

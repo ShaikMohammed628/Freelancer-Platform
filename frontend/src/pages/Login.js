@@ -5,7 +5,15 @@ import axios from "axios";
 function Login() {
   const [form, setForm] = useState({ email: "", password: "", role: "freelancer" });
   const [showPassword, setShowPassword] = useState(false);
+  const [theme, setTheme] = useState(document.documentElement.getAttribute('data-theme') || 'dark');
   const navigate = useNavigate();
+
+  const toggleTheme = () => {
+    const newTheme = theme === "light" ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", newTheme);
+    localStorage.setItem("theme", newTheme);
+    setTheme(newTheme);
+  };
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -35,7 +43,16 @@ function Login() {
   };
 
   return (
-    <div className="auth-page" style={{ backgroundImage: "url('/background.jpg')" }}>
+    <div className="auth-page">
+      <div className="auth-bg-anim" style={{ backgroundImage: "url('/background.jpg')" }}></div>
+      <button 
+        className="theme-switch-btn" 
+        onClick={toggleTheme} 
+        style={{ position: 'fixed', top: '1rem', right: '1rem', zIndex: 100 }}
+        title="Toggle Theme"
+      >
+        {theme === 'light' ? '🌙' : '☀️'}
+      </button>
       <div className="auth-card">
         <h2 className="mb-lg" style={{ fontSize: 'var(--font-size-xxl)' }}>Freelancer</h2>
         <h3 className="mb-md">Log in to your account</h3>

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import Register from './pages/Register';
 import Login from './pages/Login';
@@ -9,6 +9,12 @@ import Profile from './pages/Profile';
 import ForgotPassword from './pages/ForgotPassword';
 
 function App() {
+  useEffect(() => {
+    // Sync theme on app start
+    const savedTheme = localStorage.getItem('theme') || 'dark';
+    document.documentElement.setAttribute('data-theme', savedTheme);
+  }, []);
+
   return (
     <Router>
       <Routes>

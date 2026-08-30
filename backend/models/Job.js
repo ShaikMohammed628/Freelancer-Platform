@@ -32,8 +32,12 @@ const jobSchema = new mongoose.Schema(
     },
     experienceLevel: {
       type: String,
-      enum: ["Beginner", "Intermediate", "Expert"],
-      default: "Intermediate",
+      enum: ["0-1 years", "1-2 years", "3-4 years", "5+ years"],
+      default: "1-2 years",
+    },
+    personalDetails: {
+      type: String,
+      trim: true,
     },
     freelancersNeeded: {
       type: Number,

@@ -27,8 +27,14 @@ const createJobValidation = validate([
   
   body("experienceLevel")
     .optional()
-    .isIn(["Beginner", "Intermediate", "Expert"])
-    .withMessage("Experience level must be Beginner, Intermediate, or Expert"),
+    .isIn(["0-1 years", "1-2 years", "3-4 years", "5+ years"])
+    .withMessage("Experience level must be 0-1 years, 1-2 years, 3-4 years, or 5+ years"),
+
+  body("personalDetails")
+    .optional()
+    .trim()
+    .isString()
+    .withMessage("Personal details must be a string"),
 
   body("workType")
     .trim()

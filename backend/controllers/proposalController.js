@@ -1,6 +1,8 @@
 const { validationResult } = require("express-validator");
 const Proposal = require("../models/Proposal");
 const Job = require("../models/Job");
+const { sendProposalEmail } = require("../utils/emailService");
+const { createNotification } = require("./notificationController");
 
 // ─────────────────────────────────────────────
 // @desc    Submit a proposal for a job
@@ -42,6 +44,25 @@ const submitProposal = async (req, res) => {
       portfolioReference: portfolioReference || undefined,
     });
 
+    // Send confirmation email asynchronously
+    sendProposalEmail(
+      req.user.email,
+      req.user.name,
+      existingJob.title,
+      bidAmount
+    );
+
+    // Create in-app notification for the client
+    await createNotification({
+      recipient: existingJob.client,
+      recipientModel: 'Client',
+      sender: req.user._id,
+      senderModel: 'Freelancer',
+      type: 'proposal',
+      content: `New proposal received for your job: "${existingJob.title}"`,
+      relatedId: existingJob._id // Point to the job so the client can click and view it
+    });
+
     res.status(201).json({
       success: true,
       message: "Proposal submitted successfully",
@@ -61,13 +82,22 @@ const submitProposal = async (req, res) => {
 const getMyProposals = async (req, res) => {
   try {
     const proposals = await Proposal.find({ freelancer: req.user._id })
-      .populate("job", "title description budget")
+      .populate("job", "title description budget personalDetails")
       .sort({ createdAt: -1 });
+
+    // Privacy logic: remove job.personalDetails if proposal is not Accepted
+    const processedProposals = proposals.map((prop) => {
+      const p = prop.toObject();
+      if (p.status !== "Accepted" && p.job) {
+        delete p.job.personalDetails;
+      }
+      return p;
+    });
 
     res.status(200).json({
       success: true,
-      count: proposals.length,
-      data: proposals,
+      count: processedProposals.length,
+      data: processedProposals,
     });
   } catch (error) {
     console.error("GetMyProposals Error:", error.message);
@@ -144,6 +174,17 @@ const updateProposalStatus = async (req, res) => {
 
     proposal.status = status;
     await proposal.save();
+
+    // Notify the freelancer of the decision
+    await createNotification({
+      recipient: proposal.freelancer,
+      recipientModel: 'Freelancer',
+      sender: req.user._id,
+      senderModel: 'Client',
+      type: 'job_update',
+      content: `Your proposal for "${proposal.job.title}" has been ${status.toLowerCase()}.`,
+      relatedId: proposal.job._id
+    });
 
     res.status(200).json({
       success: true,

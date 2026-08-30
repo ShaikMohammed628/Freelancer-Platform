@@ -28,6 +28,7 @@ const freelancerSchema = new mongoose.Schema(
     dateOfBirth: { type: Date },
     phoneNumber: { type: String, trim: true },
     address: { type: String, trim: true },
+    profileImage: { type: String, trim: true },
     resetPasswordOtp: String,
     resetPasswordOtpExpire: Date,
     freelancerProfile: {
@@ -40,6 +41,17 @@ const freelancerSchema = new mongoose.Schema(
       availability: { type: String, enum: ["Full-time", "Part-time", "Freelance"], default: "Freelance" },
       expectedRate: { type: Number, min: 0 },
     },
+    portfolio: [
+      {
+        title: { type: String, trim: true },
+        description: { type: String, trim: true },
+        imageUrl: { type: String, trim: true },
+        projectLink: { type: String, trim: true },
+        createdAt: { type: Date, default: Date.now },
+      },
+    ],
+    walletBalance: { type: Number, default: 0 },
+    averageRating: { type: Number, default: 0 },
   },
   {
     timestamps: true,

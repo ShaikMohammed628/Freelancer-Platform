@@ -28,8 +28,11 @@ const clientSchema = new mongoose.Schema(
     dateOfBirth: { type: Date },
     phoneNumber: { type: String, trim: true },
     address: { type: String, trim: true },
+    profileImage: { type: String, trim: true },
     resetPasswordOtp: String,
     resetPasswordOtpExpire: Date,
+    walletBalance: { type: Number, default: 0 },
+    averageRating: { type: Number, default: 0 },
   },
   {
     timestamps: true,

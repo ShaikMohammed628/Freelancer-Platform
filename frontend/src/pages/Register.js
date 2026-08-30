@@ -9,7 +9,16 @@ function Register() {
     password: "",
     role: "freelancer"
   });
+  const [showSuccess, setShowSuccess] = useState(false);
+  const [theme, setTheme] = useState(document.documentElement.getAttribute('data-theme') || 'dark');
   const navigate = useNavigate();
+
+  const toggleTheme = () => {
+    const newTheme = theme === "light" ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", newTheme);
+    localStorage.setItem("theme", newTheme);
+    setTheme(newTheme);
+  };
 
   const handleChange = (e) => {
     setUser({
@@ -23,14 +32,20 @@ function Register() {
 
     try {
       const res = await axios.post("http://localhost:5000/api/auth/register", user);
-      alert("User Registered Successfully");
-      // Redirect based on role
-      const userRole = res.data.data.role;
-      if (userRole === "client") {
-        navigate("/client-dashboard");
-      } else {
-        navigate("/freelancer-dashboard");
-      }
+      
+      // Show success notification
+      setShowSuccess(true);
+      
+      // Delay redirect to show the nice popup
+      setTimeout(() => {
+        const userRole = res.data.data.role;
+        if (userRole === "client") {
+          navigate("/client-dashboard");
+        } else {
+          navigate("/freelancer-dashboard");
+        }
+      }, 2000);
+
     } catch (error) {
       console.error(error);
       const message = error.response?.data?.message || 
@@ -41,7 +56,27 @@ function Register() {
   };
 
   return (
-    <div className="auth-page" style={{ backgroundImage: "url('/background.jpg')" }}>
+    <div className="auth-page">
+      <div className="auth-bg-anim" style={{ backgroundImage: "url('/background.jpg')" }}></div>
+      
+      <button 
+        className="theme-switch-btn" 
+        onClick={toggleTheme} 
+        style={{ position: 'fixed', top: '1rem', right: '1rem', zIndex: 100 }}
+        title="Toggle Theme"
+      >
+        {theme === 'light' ? '🌙' : '☀️'}
+      </button>
+
+      {/* Success Notification */}
+      <div className={`success-toast ${showSuccess ? 'show' : ''}`}>
+        <div className="success-toast-icon">✓</div>
+        <div className="success-toast-content">
+          <div className="success-toast-title">Success!</div>
+          <div className="success-toast-message">Your account has been created. Redirecting...</div>
+        </div>
+      </div>
+
       <div className="auth-card">
         <h2 className="mb-lg" style={{ fontSize: 'var(--font-size-xxl)' }}>Freelancer</h2>
         <h3 className="mb-md">Create an account</h3>
@@ -83,13 +118,15 @@ function Register() {
             />
           </div>
           <div className="form-group">
-            <label className="form-label">I am a</label>
+            <label className="form-label">Choose Role</label>
             <select className="input-control" name="role" value={user.role} onChange={handleChange}>
-              <option value="freelancer">Freelancer (looking for work)</option>
-              <option value="client">Client (hiring talent)</option>
+              <option value="freelancer">Freelancer</option>
+              <option value="client">Client</option>
             </select>
           </div>
-          <button className="btn btn-primary btn-block mb-md" type="submit">Create account</button>
+          <button className="btn btn-primary btn-block mb-md" type="submit" disabled={showSuccess}>
+            {showSuccess ? 'Creating...' : 'Create account'}
+          </button>
         </form>
         <p className="text-muted">
           Already have an account? <Link to="/login">Log in</Link>

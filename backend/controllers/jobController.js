@@ -43,7 +43,7 @@ const createJob = async (req, res) => {
     const {
       title, description, detailedDescription, budget, deadline,
       category, experienceLevel, freelancersNeeded, workType,
-      skillsRequired, referenceLink, contactPreference,
+      skillsRequired, referenceLink, contactPreference, personalDetails,
     } = req.body;
 
     const job = await Job.create({
@@ -59,6 +59,7 @@ const createJob = async (req, res) => {
       skillsRequired: skillsRequired || [],
       referenceLink: referenceLink || undefined,
       contactPreference,
+      personalDetails: personalDetails || undefined,
       client: req.user._id,
     });
 
@@ -104,6 +105,7 @@ const getAllJobs = async (req, res) => {
 
     const jobs = await Job.find(query)
       .populate("client", "name email")
+      .select("-personalDetails")
       .sort({ createdAt: -1 });
 
     const jobsWithCounts = await attachApplicantCounts(jobs);
@@ -135,6 +137,18 @@ const getJobById = async (req, res) => {
     const applicantCount = await Proposal.countDocuments({ job: job._id });
     const jobData = job.toObject();
     jobData.applicantCount = applicantCount;
+
+    // Privacy logic for personalDetails
+    const isOwner = job.client._id.toString() === req.user._id.toString();
+    const acceptedProposal = await Proposal.findOne({
+      job: job._id,
+      freelancer: req.user._id,
+      status: "Accepted",
+    });
+
+    if (!isOwner && !acceptedProposal) {
+      delete jobData.personalDetails;
+    }
 
     res.status(200).json({ success: true, data: jobData });
   } catch (error) {

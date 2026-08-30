@@ -176,12 +176,18 @@ const updateProfile = async (req, res) => {
         preferredCategory,
         availability,
         expectedRate,
+        portfolio,
+        walletBalance,
+        profileImage
       } = req.body;
 
       if (name) user.name = name;
       if (dateOfBirth) user.dateOfBirth = dateOfBirth;
       if (phoneNumber) user.phoneNumber = phoneNumber;
       if (address) user.address = address;
+      if (profileImage) user.profileImage = profileImage;
+      if (portfolio) user.portfolio = portfolio;
+      if (walletBalance !== undefined) user.walletBalance = walletBalance;
 
       user.freelancerProfile = {
         skills: skills || user.freelancerProfile.skills,
@@ -206,11 +212,12 @@ const updateProfile = async (req, res) => {
         return res.status(404).json({ success: false, message: "User not found" });
       }
 
-      const { name, dateOfBirth, phoneNumber, address } = req.body;
+      const { name, dateOfBirth, phoneNumber, address, profileImage } = req.body;
       if (name) user.name = name;
       if (dateOfBirth) user.dateOfBirth = dateOfBirth;
       if (phoneNumber) user.phoneNumber = phoneNumber;
       if (address) user.address = address;
+      if (profileImage) user.profileImage = profileImage;
 
       const updatedUser = await user.save();
       return res.status(200).json({
@@ -343,11 +350,56 @@ const resetPassword = async (req, res) => {
   }
 };
 
+const getStats = async (req, res) => {
+  try {
+    const { role, _id } = req.user;
+    let stats = {};
+
+    if (role === "freelancer") {
+      const freelancer = await Freelancer.findById(_id);
+      stats = {
+        walletBalance: freelancer.walletBalance || 0,
+        averageRating: freelancer.averageRating || 0,
+        completedJobs: 5, // Placeholder
+        earningsData: [
+          { month: "Jan", amount: 400 },
+          { month: "Feb", amount: 300 },
+          { month: "Mar", amount: 600 },
+          { month: "Apr", amount: 800 },
+          { month: "May", amount: 500 },
+          { month: "Jun", amount: freelancer.walletBalance || 0 },
+        ],
+      };
+    } else if (role === "client") {
+      const client = await Client.findById(_id);
+      stats = {
+        walletBalance: client.walletBalance || 0,
+        averageRating: client.averageRating || 0,
+        totalSpent: 1200, // Placeholder
+        spendingData: [
+          { month: "Jan", amount: 200 },
+          { month: "Feb", amount: 400 },
+          { month: "Mar", amount: 100 },
+          { month: "Apr", amount: 300 },
+          { month: "May", amount: 200 },
+          { month: "Jun", amount: 1200 },
+        ],
+      };
+    }
+
+    res.status(200).json({ success: true, data: stats });
+  } catch (error) {
+    console.error("GetStats Error:", error.message);
+    res.status(500).json({ success: false, message: "Server error" });
+  }
+};
+
 module.exports = {
   registerUser,
   loginUser,
   getMe,
   updateProfile,
   forgotPassword,
-  resetPassword
+  resetPassword,
+  getStats
 };
